@@ -1,0 +1,328 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Employee Leave Management{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+    <header class="dashboard-header">
+
+        <div>
+            <h1>Employee Leave Management</h1>
+            <p>Manage and monitor employee leave requests.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('client.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+
+    </header>
+
+    <section class="welcome-section">
+
+        <div>
+            <h2>Welcome, {{ user.full_name }}!</h2>
+
+            <p>
+                You are logged in as
+                <strong>{{ user.role }}</strong>.
+            </p>
+        </div>
+
+    </section>
+
+{% if user.role == 'Employee' %}
+
+<section class="leave-section create-leave-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Apply for Leave</h2>
+            <p>Submit a new leave application.</p>
+        </div>
+    </div>
+
+    <form id="create-leave-form">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="leave_type">Leave Type</label>
+
+                <select id="leave_type" name="leave_type" required>
+                    <option value="">Select leave type</option>
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Earned Leave">Earned Leave</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" required>
+            </div>
+
+            <div class="form-group">
+                <label for="end_date">End Date</label>
+                <input type="date" id="end_date" name="end_date" required>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label for="reason">Reason for Leave</label>
+            <textarea
+                id="reason"
+                name="reason"
+                rows="3"
+                placeholder="Explain the reason for your leave"
+                required
+            ></textarea>
+        </div>
+
+        <button type="submit" class="primary-button">
+            Submit Leave Request
+        </button>
+
+        <p id="leave-form-message"></p>
+
+    </form>
+
+</section>
+
+{% endif %}
+
+
+    <section class="summary-section">
+
+        <div class="summary-card">
+            <h3>{{ leaves|length }}</h3>
+            <p>Total Leave Requests</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>
+                {{ leaves|selectattr('status', 'equalto', 'Pending')|list|length }}
+            </h3>
+            <p>Pending Requests</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>
+                {{ leaves|selectattr('status', 'equalto', 'Approved')|list|length }}
+            </h3>
+            <p>Approved Requests</p>
+        </div>
+
+        <div class="summary-card">
+            <h3>
+                {{ leaves|selectattr('status', 'equalto', 'Rejected')|list|length }}
+            </h3>
+            <p>Rejected Requests</p>
+        </div>
+
+    </section>
+
+    <section class="leave-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>Leave Requests</h2>
+                <p>Overview of submitted leave applications.</p>
+            </div>
+        </div>
+
+        {% if leaves %}
+
+        <div class="table-container">
+
+            {% if user.role == 'Admin' %}
+            <div class="filter-section">
+                <h3>Filter Leave Requests</h3>
+
+                <form method="GET" action="{{ url_for('client.dashboard') }}"
+                    class="filter-form">
+
+                    <div class="filter-group">
+                        <label for="status">Leave Status</label>
+
+                        <select name="status" id="status">
+                            <option value="">All Statuses</option>
+
+                            <option value="Pending"
+                                {% if selected_status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Approved"
+                                {% if selected_status == 'Approved' %}selected{% endif %}>
+                                Approved
+                            </option>
+
+                            <option value="Rejected"
+                                {% if selected_status == 'Rejected' %}selected{% endif %}>
+                                Rejected
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="employee_id">Employee ID</label>
+
+                        <input
+                            type="number"
+                            name="employee_id"
+                            id="employee_id"
+                            min="1"
+                            placeholder="Enter Employee ID"
+                            value="{{ selected_employee_id }}">
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Apply Filters
+                    </button>
+
+                    <a href="{{ url_for('client.dashboard') }}" class="reset-filter">
+                        Clear Filters
+                    </a>
+
+                </form>
+            </div>
+            {% endif %}
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+
+                        {% if user.role == 'Admin' %}
+                            <th>Employee</th>
+                        {% endif %}
+
+                        <th>Leave Type</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Admin Comment</th>
+
+                        {% if user.role == 'Admin' or user.role == 'Employee' %}
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for leave in leaves %}
+
+                    <tr>
+                        <td>{{ leave.id }}</td>
+
+                        {% if user.role == 'Admin' %}
+                            <td>{{ leave.employee_name }}</td>
+                        {% endif %}
+
+                        <td>{{ leave.leave_type }}</td>
+                        <td>{{ leave.start_date }}</td>
+                        <td>{{ leave.end_date }}</td>
+
+                        <td>
+                            <span class="status-badge {{ leave.status|lower }}">
+                                {{ leave.status }}
+                            </span>
+                        </td>
+
+                        <td>{{ leave.admin_comment or '—' }}</td>
+
+                        {% if user.role == 'Employee' %}
+                        <td>
+                            {% if leave.status == 'Pending' %}
+                                <button
+                                    class="decision-button edit-leave-button"
+                                    data-id="{{ leave.id }}"
+                                    data-type="{{ leave.leave_type }}"
+                                    data-start="{{ leave.start_date }}"
+                                    data-end="{{ leave.end_date }}"
+                                    data-reason="{{ leave.reason }}">
+                                    Edit
+                                </button>
+
+                                <button
+                                    class="decision-button reject-button cancel-leave-button"
+                                    data-id="{{ leave.id }}">
+                                    Cancel
+                                </button>
+                            {% else %}
+                                No actions
+                            {% endif %}
+                        </td>
+
+                    {% elif user.role == 'Admin' %}
+                        <td>
+                            {% if leave.status == 'Pending' %}
+                                <!-- Your existing Approve and Reject buttons go here -->
+                            {% else %}
+                                Decided
+                            {% endif %}
+                        </td>
+                    {% endif %}
+
+                        {% if user.role == 'Admin' %}
+                        <td>
+                            {% if leave.status == 'Pending' %}
+
+                                <button
+                                    class="decision-button approve-button"
+                                    data-id="{{ leave.id }}"
+                                    data-status="Approved">
+                                    Approve
+                                </button>
+
+                                <button
+                                    class="decision-button reject-button"
+                                    data-id="{{ leave.id }}"
+                                    data-status="Rejected">
+                                    Reject
+                                </button>
+
+                            {% else %}
+                                <span>Decided</span>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                        
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No Leave Requests Found</h3>
+                <p>There are currently no leave requests to display.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,63 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | Employee Leave Management{% endblock %}
+
+{% block content %}
+
+<div class="login-wrapper">
+
+    <div class="login-card">
+
+        <div class="login-heading">
+            <div class="brand-icon">EL</div>
+
+            <h1>Welcome to Leave Managenet System</h1>
+
+            <p>
+                Sign in to access your Employee Leave Management account.
+            </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('client.login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="primary-button">
+                Sign In
+            </button>
+
+        </form>
+
+        <p class="login-footer">
+            Employee Leave Management System
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
