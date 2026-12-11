@@ -1,0 +1,13 @@
+
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-JWT-Extended
+Flask-Caching
+Flask-Session
+Flask-WTF
+Werkzeug
+requests
+python-dotenv
+pytest
+pytest-flask

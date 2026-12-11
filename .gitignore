@@ -1,0 +1,33 @@
+# Virtual environments
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+**/.env
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Database files
+*.db
+*.sqlite3
+
+# Logs
+*.log
+api_app/logs/
+
+# Flask session files
+flask_session/
+**/flask_session/
+
+# Django / Flask / pytest generated files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
